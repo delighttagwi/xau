@@ -19,11 +19,11 @@ For password recovery, add `https://orovest27.vercel.app/reset-password` to the 
 
 The browser only uses the Supabase anon/publishable key. Never add a service-role key to `.env` or frontend code.
 
-The second migration completes the security policies and backfills profile rows for Auth users created before the profile trigger was installed. If the first migration was attempted and then failed partway through, do not rerun it over existing tables; apply `202612280002_complete_partial_setup.sql` instead. The later migrations add client/admin chat and update the platform name and logo to Orovest.
+The second migration completes the security policies and backfills profile rows for Auth users created before the profile trigger was installed. If the first migration was attempted and then failed partway through, do not rerun it over existing tables; apply `202612280002_complete_partial_setup.sql` instead. The later migrations add client/admin chat, update the platform name and logo to Orovest, and add administrator role management with USDT BEP20 payout addresses.
 
 ## Initial administrator
 
-Create `delighttagwi@gmail.com` as an Auth user. Because administrator access requires a confirmed email, verify that account in Supabase Auth, then run this statement in the Supabase SQL Editor as the project owner:
+Create `delighttagwi@gmail.com` as an Auth user and confirm its email. The latest migration promotes that account to the initial administrator when it is already confirmed at migration time. If you have already applied all migrations before creating or confirming this account, run this statement in the Supabase SQL Editor as the project owner:
 
 ```sql
 update public.profiles
@@ -36,7 +36,7 @@ where email = 'delighttagwi@gmail.com'
   );
 ```
 
-The profile role cannot be set by an authenticated client. The SQL owner must perform this one-time promotion; do not make a public RPC for assigning administrator roles. A normal user's email confirmation is not required when the project is configured as described above; administrator accounts must be confirmed.
+Once signed in as an administrator, use **Users** to grant or revoke administrator access for other confirmed accounts. The database checks every role change, prevents self-revocation and removal of the last confirmed administrator, and records changes in the administrator audit log. A normal user's email confirmation is not required when the project is configured as described above; administrator accounts must be confirmed.
 
 ## Financial workflow and security notes
 

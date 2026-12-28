@@ -613,7 +613,7 @@ function WithdrawPage() {
   const { profile, refreshProfile } = useAuth();
   const { settings } = useSettings();
   const [amount, setAmount] = useState("");
-  const [binanceId, setBinanceId] = useState(profile?.binance_id || "");
+  const [bep20Address, setBep20Address] = useState(profile?.usdt_bep20_address || "");
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -628,10 +628,10 @@ function WithdrawPage() {
   useEffect(() => { void load(); }, [load]);
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(""); setSuccess("");
-    if (!window.confirm(`Request a withdrawal of ${money(amount)} to Binance ID ${binanceId.trim()}? The amount will be reserved until an administrator approves or rejects the request.`)) return;
+    if (!window.confirm(`Request a withdrawal of ${money(amount)} to USDT BEP20 address ${bep20Address.trim()}? The amount will be reserved until an administrator approves or rejects the request.`)) return;
     setBusy(true);
     try {
-      const { error: rpcError } = await supabase.rpc("request_withdrawal", { p_amount: Number(amount), p_binance_id: binanceId.trim() });
+      const { error: rpcError } = await supabase.rpc("request_withdrawal", { p_amount: Number(amount), p_usdt_bep20_address: bep20Address.trim() });
       if (rpcError) throw rpcError;
       setSuccess("Withdrawal request submitted. It remains pending until administrator review.");
       setAmount(""); await Promise.all([load(), refreshProfile()]);
@@ -649,13 +649,13 @@ function WithdrawPage() {
       {!sunday && <Notice kind="info">You can review your history anytime. The server will accept a request only on Sundays in UTC.</Notice>}
       <form className="form-stack" onSubmit={(event) => void submit(event)}>
         <label className="field"><span>Amount (USD)</span><span className="money-input"><span>$</span><input type="number" min={settings?.minimum_withdrawal || 1} max={profile?.available_balance || 0} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" required /></span></label>
-        <label className="field"><span>Binance ID</span><input value={binanceId} onChange={(e) => setBinanceId(e.target.value)} maxLength={120} placeholder="Enter your Binance ID" required /></label>
+        <label className="field"><span>USDT BEP20 address</span><input value={bep20Address} onChange={(e) => setBep20Address(e.target.value)} maxLength={120} placeholder="Enter your USDT BEP20 wallet address" required /></label>
         <Notice kind="warning">Your requested amount is reserved immediately, then deducted from your available balance only after approval. Rejected requests release the reserve.</Notice>
         <Button type="submit" loading={busy} disabled={!sunday || !amount || Number(amount) < Number(settings?.minimum_withdrawal || 0) || Number(amount) > Number(profile?.available_balance || 0)}><ArrowUpRight size={16} /> Submit withdrawal request</Button>
       </form>
     </section>
     <section className="panel"><div className="panel-heading"><div><h2>Withdrawal history</h2><p>Your payout requests and their latest status</p></div></div>
-      {loading ? <LoadingBox /> : withdrawals.length ? <div className="table-scroll"><table><thead><tr><th>Requested</th><th>Amount</th><th>Binance ID</th><th>Status</th><th>Administrator note</th></tr></thead><tbody>{withdrawals.map((item) => <tr key={item.id}><td>{shortDate(item.created_at)}</td><td>{money(item.amount)}</td><td>{item.binance_id}</td><td><StatusPill status={item.status} /></td><td>{item.admin_note || "—"}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowUpRight} title="No withdrawal requests" detail="Submitted requests will appear here." />}
+      {loading ? <LoadingBox /> : withdrawals.length ? <div className="table-scroll"><table><thead><tr><th>Requested</th><th>Amount</th><th>USDT BEP20 address</th><th>Status</th><th>Administrator note</th></tr></thead><tbody>{withdrawals.map((item) => <tr key={item.id}><td>{shortDate(item.created_at)}</td><td>{money(item.amount)}</td><td>{item.usdt_bep20_address}</td><td><StatusPill status={item.status} /></td><td>{item.admin_note || "—"}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowUpRight} title="No withdrawal requests" detail="Submitted requests will appear here." />}
     </section>
   </div>;
 }
@@ -927,26 +927,26 @@ function ChatImage({ path }: { path: string }) {
 function ProfilePage() {
   const { profile, refreshProfile } = useAuth();
   const [name, setName] = useState(profile?.full_name || "");
-  const [binanceId, setBinanceId] = useState(profile?.binance_id || "");
+  const [bep20Address, setBep20Address] = useState(profile?.usdt_bep20_address || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(""); setSuccess(""); setBusy(true);
     try {
-      const { error: rpcError } = await supabase.rpc("update_my_profile", { p_full_name: name.trim(), p_binance_id: binanceId.trim() });
+      const { error: rpcError } = await supabase.rpc("update_my_profile", { p_full_name: name.trim(), p_usdt_bep20_address: bep20Address.trim() });
       if (rpcError) throw rpcError;
       await refreshProfile(); setSuccess("Account information updated.");
     } catch (e) { setError(displayError(e)); }
     finally { setBusy(false); }
   }
-  return <div className="page-stack"><PageTitle eyebrow="PERSONAL DETAILS" title="Your profile" detail="Keep your account and payout information up to date." />
+  return <div className="page-stack"><PageTitle eyebrow="PERSONAL DETAILS" title="Your profile" detail="Keep your account and USDT BEP20 payout information up to date." />
     {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
     <section className="panel form-panel narrow-panel"><div className="profile-header"><div className="profile-avatar">{(profile?.full_name || profile?.email || "D").charAt(0).toUpperCase()}</div><div><h2>{profile?.full_name || "Your account"}</h2><p>{profile?.email}</p></div><StatusPill status="Active" /></div>
       <form className="form-stack" onSubmit={(event) => void submit(event)}>
         <label className="field"><span>Email address</span><input value={profile?.email || ""} readOnly /><small>Email is managed by secure account authentication.</small></label>
         <label className="field"><span>Full name</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required /></label>
-        <label className="field"><span>Binance ID</span><input value={binanceId} onChange={(e) => setBinanceId(e.target.value)} maxLength={120} placeholder="Add your payout ID" /></label>
+        <label className="field"><span>USDT BEP20 address</span><input value={bep20Address} onChange={(e) => setBep20Address(e.target.value)} maxLength={120} placeholder="Add your USDT BEP20 wallet address" /></label>
         <Button type="submit" loading={busy}><Check size={16} /> Save changes</Button>
       </form>
     </section>
@@ -994,7 +994,7 @@ function AdminDashboard() {
           {pendingDeposits.length ? <div className="activity-list">{pendingDeposits.slice(0, 5).map((item) => <div className="activity-row" key={item.id}><div className="activity-icon activity-deposit"><ArrowDownToLine size={17} /></div><div className="activity-info"><strong>{money(item.amount)} deposit</strong><span>{shortDate(item.created_at)} · TXID {item.txid.slice(0, 12)}…</span></div><StatusPill status={item.status} /></div>)}</div> : <EmptyState title="All caught up" detail="No deposit applications are waiting for review." />}
         </section>
         <section className="panel"><div className="panel-heading"><div><h2>Withdrawal requests</h2><p>Requests are funded and awaiting your decision.</p></div><Link to="/admin/withdrawals" className="text-link">All withdrawals <ArrowUpRight size={14} /></Link></div>
-          {pendingWithdrawals.length ? <div className="activity-list">{pendingWithdrawals.slice(0, 5).map((item) => <div className="activity-row" key={item.id}><div className="activity-icon activity-withdrawal"><ArrowUpRight size={17} /></div><div className="activity-info"><strong>{money(item.amount)} withdrawal</strong><span>{shortDate(item.created_at)} · {item.binance_id}</span></div><StatusPill status={item.status} /></div>)}</div> : <EmptyState title="No requests waiting" detail="There are no pending withdrawal applications." />}
+          {pendingWithdrawals.length ? <div className="activity-list">{pendingWithdrawals.slice(0, 5).map((item) => <div className="activity-row" key={item.id}><div className="activity-icon activity-withdrawal"><ArrowUpRight size={17} /></div><div className="activity-info"><strong>{money(item.amount)} withdrawal</strong><span>{shortDate(item.created_at)} · {item.usdt_bep20_address}</span></div><StatusPill status={item.status} /></div>)}</div> : <EmptyState title="No requests waiting" detail="There are no pending withdrawal applications." />}
         </section>
       </div>
       <Notice kind="info"><ShieldCheck size={17} /> Administrative actions are permission-checked in the database and recorded in the audit log.</Notice>
@@ -1029,10 +1029,23 @@ function AdminUsers() {
     } catch (e) { setError(displayError(e)); }
     finally { setBusyId(""); }
   }
-  return <div className="page-stack"><PageTitle eyebrow="ACCOUNT OVERSIGHT" title="Users" detail="Review account information, account status, and current balances." />
+  async function changeAdminRole(user: Profile) {
+    const makeAdmin = user.role !== "admin";
+    const action = makeAdmin ? "grant administrator access to" : "revoke administrator access from";
+    if (!window.confirm(`Are you sure you want to ${action} ${user.email}?`)) return;
+    setError(""); setSuccess(""); setBusyId(user.id);
+    try {
+      const { error: rpcError } = await supabase.rpc("set_user_admin", { p_user_id: user.id, p_is_admin: makeAdmin });
+      if (rpcError) throw rpcError;
+      setSuccess(`Administrator access ${makeAdmin ? "granted to" : "revoked from"} ${user.email}.`);
+      await load();
+    } catch (e) { setError(displayError(e)); }
+    finally { setBusyId(""); }
+  }
+  return <div className="page-stack"><PageTitle eyebrow="ACCOUNT OVERSIGHT" title="Users" detail="Review account details and balances, and grant or revoke administrator access." />
     {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
     <section className="panel"><div className="panel-heading"><div><h2>Registered accounts</h2><p>{users.length} accounts on the platform · Open a user dashboard to review their account activity.</p></div><label className="search-field"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search users" /></label></div>
-      {loading ? <LoadingBox /> : filtered.length ? <div className="table-scroll"><table><thead><tr><th>User</th><th>Joined</th><th>Available balance</th><th>Reserved</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map((user) => <tr key={user.id}><td><div className="user-cell"><div className="mini-avatar">{(user.full_name || user.email).charAt(0).toUpperCase()}</div><div><strong>{user.full_name || "No name provided"}</strong><small>{user.email}</small><small>Binance ID: {user.binance_id || "Not set"}</small></div></div></td><td>{shortDate(user.created_at)}</td><td>{money(user.available_balance)}</td><td>{money(user.reserved_balance)}</td><td><StatusPill status={user.is_suspended ? "Suspended" : user.role === "admin" ? "Admin" : "Active"} /></td><td><div className="row-actions user-actions"><Button variant="secondary" onClick={() => setSelectedUser(user)}><Eye size={14} /> Dashboard</Button>{user.role === "admin" ? <span className="muted">Administrator</span> : <Button variant={user.is_suspended ? "secondary" : "danger"} loading={busyId === user.id} onClick={() => void toggle(user)}>{user.is_suspended ? "Activate" : "Suspend"}</Button>}</div></td></tr>)}</tbody></table></div> : <EmptyState icon={Users} title="No matching accounts" detail="Try changing your search." />}
+      {loading ? <LoadingBox /> : filtered.length ? <div className="table-scroll"><table><thead><tr><th>User</th><th>Joined</th><th>Available balance</th><th>Reserved</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map((user) => <tr key={user.id}><td><div className="user-cell"><div className="mini-avatar">{(user.full_name || user.email).charAt(0).toUpperCase()}</div><div><strong>{user.full_name || "No name provided"}</strong><small>{user.email}</small><small>USDT BEP20: {user.usdt_bep20_address || "Not set"}</small></div></div></td><td>{shortDate(user.created_at)}</td><td>{money(user.available_balance)}</td><td>{money(user.reserved_balance)}</td><td><StatusPill status={user.is_suspended ? "Suspended" : user.role === "admin" ? "Admin" : "Active"} /></td><td><div className="row-actions user-actions"><Button variant="secondary" onClick={() => setSelectedUser(user)}><Eye size={14} /> Dashboard</Button><Button variant={user.role === "admin" ? "danger" : "secondary"} loading={busyId === user.id} onClick={() => void changeAdminRole(user)}>{user.role === "admin" ? "Revoke admin" : "Make admin"}</Button>{user.role !== "admin" && <Button variant={user.is_suspended ? "secondary" : "danger"} loading={busyId === user.id} onClick={() => void toggle(user)}>{user.is_suspended ? "Activate" : "Suspend"}</Button>}</div></td></tr>)}</tbody></table></div> : <EmptyState icon={Users} title="No matching accounts" detail="Try changing your search." />}
     </section>
     {selectedUser && <AdminUserDashboard user={selectedUser} onClose={() => setSelectedUser(null)} />}
   </div>;
@@ -1098,7 +1111,7 @@ function AdminUserDashboard({ user, onClose }: { user: Profile; onClose: () => v
             <section className="panel"><div className="panel-heading"><div><h3>Account information</h3><p>Profile details and current balances</p></div></div>
               <div className="snapshot-row"><span>Full name</span><strong>{user.full_name || "Not provided"}</strong></div>
               <div className="snapshot-row"><span>Email</span><strong>{user.email}</strong></div>
-              <div className="snapshot-row"><span>Binance ID</span><strong>{user.binance_id || "Not set"}</strong></div>
+              <div className="snapshot-row"><span>USDT BEP20 address</span><strong>{user.usdt_bep20_address || "Not set"}</strong></div>
               <div className="snapshot-row"><span>Available balance</span><strong>{money(user.available_balance)}</strong></div>
               <div className="snapshot-row"><span>Reserved balance</span><strong>{money(user.reserved_balance)}</strong></div>
             </section>
@@ -1174,7 +1187,7 @@ function AdminWithdrawals() {
   async function review(item: Withdrawal, decision: "approved" | "rejected") {
     const note = window.prompt(`Optional administrator note for this ${decision} withdrawal:`, "");
     if (note === null) return;
-    if (!window.confirm(`${decision === "approved" ? "Approve" : "Reject"} ${money(item.amount)} withdrawal to Binance ID ${item.binance_id}?`)) return;
+    if (!window.confirm(`${decision === "approved" ? "Approve" : "Reject"} ${money(item.amount)} withdrawal to USDT BEP20 address ${item.usdt_bep20_address}?`)) return;
     setBusyId(item.id); setError(""); setSuccess("");
     try {
       const { error: rpcError } = await supabase.rpc("review_withdrawal", { p_withdrawal_id: item.id, p_decision: decision, p_note: note });
@@ -1187,7 +1200,7 @@ function AdminWithdrawals() {
   async function markPaid(item: Withdrawal) {
     const note = window.prompt("Optional payout reference or administrator note:", "");
     if (note === null) return;
-    if (!window.confirm(`Mark ${money(item.amount)} withdrawal to ${item.binance_id} as paid? Confirm that you have completed the payout.`)) return;
+    if (!window.confirm(`Mark ${money(item.amount)} withdrawal to ${item.usdt_bep20_address} as paid? Confirm that you have completed the payout.`)) return;
     setBusyId(item.id); setError(""); setSuccess("");
     try {
       const { error: rpcError } = await supabase.rpc("mark_withdrawal_paid", { p_withdrawal_id: item.id, p_note: note });
@@ -1200,7 +1213,7 @@ function AdminWithdrawals() {
   return <div className="page-stack"><PageTitle eyebrow="PAYOUT REVIEW" title="Withdrawal applications" detail="Approvals debit reserved funds once. Mark an approved payout as paid only after sending it." />
     {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
     <section className="panel"><div className="panel-heading"><div><h2>All withdrawal requests</h2><p>Pending requests have reserved funds; rejection releases them.</p></div><span className="table-count">{withdrawals.filter((item) => item.status === "pending").length} pending</span></div>
-      {loading ? <LoadingBox /> : withdrawals.length ? <div className="table-scroll"><table><thead><tr><th>User and amount</th><th>Requested</th><th>Binance ID</th><th>Status / note</th><th>Action</th></tr></thead><tbody>{withdrawals.map((item) => <tr key={item.id}><td><strong>{money(item.amount)}</strong><small className="cell-sub">{item.profiles?.full_name || item.profiles?.email || item.user_id}</small></td><td>{shortDate(item.created_at)}</td><td>{item.binance_id}</td><td><StatusPill status={item.status} />{item.admin_note && <small className="cell-sub">{item.admin_note}</small>}</td><td>{item.status === "pending" ? <div className="row-actions"><Button loading={busyId === item.id} onClick={() => void review(item, "approved")}><Check size={14} /> Approve</Button><Button variant="danger" disabled={!!busyId} onClick={() => void review(item, "rejected")}><X size={14} /> Reject</Button></div> : item.status === "approved" ? <Button loading={busyId === item.id} onClick={() => void markPaid(item)}>Mark paid</Button> : <span className="muted">Complete</span>}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowUpRight} title="No withdrawal applications" detail="User payout requests will appear here." />}
+      {loading ? <LoadingBox /> : withdrawals.length ? <div className="table-scroll"><table><thead><tr><th>User and amount</th><th>Requested</th><th>USDT BEP20 address</th><th>Status / note</th><th>Action</th></tr></thead><tbody>{withdrawals.map((item) => <tr key={item.id}><td><strong>{money(item.amount)}</strong><small className="cell-sub">{item.profiles?.full_name || item.profiles?.email || item.user_id}</small></td><td>{shortDate(item.created_at)}</td><td>{item.usdt_bep20_address}</td><td><StatusPill status={item.status} />{item.admin_note && <small className="cell-sub">{item.admin_note}</small>}</td><td>{item.status === "pending" ? <div className="row-actions"><Button loading={busyId === item.id} onClick={() => void review(item, "approved")}><Check size={14} /> Approve</Button><Button variant="danger" disabled={!!busyId} onClick={() => void review(item, "rejected")}><X size={14} /> Reject</Button></div> : item.status === "approved" ? <Button loading={busyId === item.id} onClick={() => void markPaid(item)}>Mark paid</Button> : <span className="muted">Complete</span>}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowUpRight} title="No withdrawal applications" detail="User payout requests will appear here." />}
     </section>
   </div>;
 }

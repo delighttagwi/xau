@@ -2,7 +2,7 @@ export type Profile = {
   id: string;
   email: string;
   full_name: string;
-  binance_id: string;
+  usdt_bep20_address: string;
   role: "user" | "admin";
   is_suspended: boolean;
   available_balance: number;
@@ -46,7 +46,7 @@ export type Withdrawal = {
   id: string;
   user_id: string;
   amount: number;
-  binance_id: string;
+  usdt_bep20_address: string;
   status: "pending" | "approved" | "rejected" | "paid";
   admin_note: string;
   created_at: string;
