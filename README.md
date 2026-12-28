@@ -15,6 +15,8 @@ A responsive TypeScript investment account interface with Supabase Auth, Postgre
    npm run dev
    ```
 
+For password recovery, add `https://orovest27.vercel.app/reset-password` to the Supabase Auth URL Configuration redirect allow list. Add the corresponding local development URL when testing locally.
+
 The browser only uses the Supabase anon/publishable key. Never add a service-role key to `.env` or frontend code.
 
 The second migration completes the security policies and backfills profile rows for Auth users created before the profile trigger was installed. If the first migration was attempted and then failed partway through, do not rerun it over existing tables; apply `202612280002_complete_partial_setup.sql` instead. The later migrations add client/admin chat and update the platform name and logo to Orovest.

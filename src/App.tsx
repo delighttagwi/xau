@@ -86,6 +86,7 @@ function App() {
   if (loading) return <FullScreenLoading />;
   return <Routes>
     <Route path="/login" element={session ? <Navigate to={profile?.role === "admin" ? "/admin" : "/"} replace /> : <AuthPage />} />
+    <Route path="/reset-password" element={<PasswordResetPage />} />
     <Route element={<ProtectedRoute />}>
       <Route element={<Shell />}>
         <Route index element={profile?.role === "admin" ? <Navigate to="/admin" replace /> : <UserDashboard />} />
@@ -182,9 +183,31 @@ function AuthPage() {
         } else navigate("/");
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (signInError) throw signInError;
+        if (signInError) {
+          if (signInError.message.toLowerCase().includes("invalid login credentials")) {
+            throw new Error("Email or password doesn't match an account. Check your details, create an account if you haven't registered, or use Forgot password to reset it.");
+          }
+          throw signInError;
+        }
         navigate("/");
       }
+    } catch (e) { setError(displayError(e)); }
+    finally { setLoading(false); }
+  }
+
+  async function requestPasswordReset() {
+    setError(""); setSuccess("");
+    if (!email.trim()) {
+      setError("Enter your account email above first.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (resetError) throw resetError;
+      setSuccess("If an account exists for this email, we sent a password reset link.");
     } catch (e) { setError(displayError(e)); }
     finally { setLoading(false); }
   }
@@ -206,8 +229,55 @@ function AuthPage() {
         <label className="field"><span>Email address</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required placeholder="you@example.com" /></label>
         <label className="field"><span>Password</span><span className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={register ? "new-password" : "current-password"} required minLength={8} placeholder="At least 8 characters" /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
         {register && <p className="tiny-note">Use at least 8 characters. Your password is securely managed by Supabase Auth.</p>}
+        {!register && <div className="forgot-password-row"><button type="button" onClick={() => void requestPasswordReset()} disabled={loading}>Forgot password?</button></div>}
         <Button type="submit" loading={loading} className="button button-primary button-wide">{register ? "Create account" : "Sign in"} <ArrowUpRight size={17} /></Button>
         <p className="auth-switch">{register ? "Already have an account?" : "New to Orovest?"} <button type="button" onClick={() => { setRegister((value) => !value); setError(""); setSuccess(""); }}>{register ? "Sign in" : "Create account"}</button></p>
+      </form><div className="auth-legal"><span>Secure account access · Investment risk applies</span><InstallAppButton /></div>
+    </div>
+  </div>;
+}
+
+function PasswordResetPage() {
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
+
+  async function updatePassword(event: FormEvent) {
+    event.preventDefault();
+    setError(""); setSuccess("");
+    if (password !== confirmPassword) {
+      setError("The passwords don't match.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setSuccess("Password updated. Taking you to your account…");
+      window.setTimeout(() => navigate("/", { replace: true }), 700);
+    } catch (e) { setError(displayError(e)); }
+    finally { setLoading(false); }
+  }
+
+  return <div className="auth-page">
+    <div className="auth-visual"><div className="auth-visual-content"><BrandMark /><div className="auth-hero-copy">
+      <div className="eyebrow eyebrow-light"><span className="live-dot" /> Account security</div>
+      <h1>Get back to<br />your portfolio.</h1>
+      <p>Choose a new password to securely restore access to your account.</p>
+    </div><div className="auth-visual-footer">Your goals. Your pace. Your portfolio.</div></div></div>
+    <div className="auth-form-side"><div className="auth-mobile-brand"><BrandMark /></div>
+      <form className="auth-form" onSubmit={(event) => void updatePassword(event)}>
+        <div className="eyebrow">PASSWORD RECOVERY</div>
+        <h2>Choose a new password</h2>
+        <p className="form-intro">Use at least 8 characters for your new password.</p>
+        {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
+        <label className="field"><span>New password</span><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" required minLength={8} /></label>
+        <label className="field"><span>Confirm new password</span><input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" required minLength={8} /></label>
+        <Button type="submit" loading={loading} className="button button-primary button-wide">Update password <ArrowUpRight size={17} /></Button>
+        <p className="auth-switch"><Link to="/login">Back to sign in</Link></p>
       </form><div className="auth-legal"><span>Secure account access · Investment risk applies</span><InstallAppButton /></div>
     </div>
   </div>;
@@ -262,7 +332,7 @@ function InstallAppButton() {
   }
 
   if (installed) return null;
-  return <button className="install-app-button" type="button" onClick={() => void install()}><Download size={14} /><span>Install app</span></button>;
+  return <button className="install-app-button" type="button" onClick={() => void install()}><Download size={20} /><span>Download app</span></button>;
 }
 
 function Shell() {
