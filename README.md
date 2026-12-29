@@ -19,7 +19,7 @@ For password recovery, add `https://orovest27.vercel.app/reset-password` to the 
 
 The browser only uses the Supabase anon/publishable key. Never add a service-role key to `.env` or frontend code.
 
-The second migration completes the security policies and backfills profile rows for Auth users created before the profile trigger was installed. If the first migration was attempted and then failed partway through, do not rerun it over existing tables; apply `202612280002_complete_partial_setup.sql` instead. The later migrations add client/admin chat, update the platform name and logo to Orovest, and add administrator role management with USDT BEP20 payout addresses.
+The second migration completes the security policies and backfills profile rows for Auth users created before the profile trigger was installed. If the first migration was attempted and then failed partway through, do not rerun it over existing tables; apply `202612280002_complete_partial_setup.sql` instead. The later migrations add client/admin chat, update the platform name and logo to Orovest, add administrator role management with USDT BEP20 payout addresses, and configure the USDT BEP20 deposit address. Administrators can update the deposit address in **Platform settings**.
 
 ## Initial administrator
 
@@ -48,7 +48,7 @@ Once signed in as an administrator, use **Users** to grant or revoke administrat
 - Payment screenshots are stored in the private `payment-proofs` bucket. Uploads are restricted to the owner's folder, image MIME types, and 5 MB; administrators access proofs through short-lived signed URLs.
 - Client/admin support messages are private to the client and administrators. Chat attachments use a separate private image bucket; message deletion is soft-deletion for the conversation and attachment files are removed from storage.
 - The Orovest site includes a web app manifest and service worker. Install is available in supported browsers; iOS users can use Safari's Share menu and choose Add to Home Screen.
-- The Bitcoin deposit guide links to SGX Africa as an independent provider. Payment method support, exchange rates, fees, and eligibility must be checked directly with the provider and can change.
+- Deposits use USDT on BNB Smart Chain (BEP20). Users must verify the network before sending; deposits on another network or with another asset may be lost.
 - Administrator financial decisions, user suspension changes, realized earnings, and platform-setting changes are recorded in `admin_audit_logs`.
 - Keep Supabase Auth password policies and project access controls appropriately configured. The application does not store or handle card data.
 

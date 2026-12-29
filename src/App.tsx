@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
-  Activity, ArrowDownToLine, ArrowLeftRight, ArrowUpRight, BadgeCheck, Bitcoin, BriefcaseBusiness,
+  Activity, ArrowDownToLine, ArrowLeftRight, ArrowUpRight, BadgeCheck, BriefcaseBusiness,
   Check, CircleDollarSign, Clock3, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff,
   FileImage, ImagePlus, LayoutDashboard, LoaderCircle, LogOut, Menu, MessageCircle, Plus, Search,
   Send, Settings, ShieldCheck, Trash2, TrendingUp, UserRound, Users, WalletCards, X,
@@ -496,8 +496,8 @@ function InvestPage() {
     <section className="investment-flow">
       <div className="investment-flow-heading"><div><strong>Deposit first, invest after approval</strong><span>Follow these steps to fund and invest your account.</span></div></div>
       <div className="investment-flow-steps">
-        <div className="investment-flow-step"><span className="investment-step-number">1</span><div><strong>Deposit &amp; add proof</strong><p>Submit your BTC transaction hash and payment screenshot.</p><Link to="/deposit">Go to Deposit <ArrowUpRight size={13} /></Link></div></div>
-        <div className="investment-flow-step"><span className="investment-step-number">2</span><div><strong>Wait for verification</strong><p>An administrator checks the Bitcoin transaction. Your balance is not credited before approval.</p></div></div>
+        <div className="investment-flow-step"><span className="investment-step-number">1</span><div><strong>Deposit &amp; add proof</strong><p>Submit your USDT BEP20 transaction hash and payment screenshot.</p><Link to="/deposit">Go to Deposit <ArrowUpRight size={13} /></Link></div></div>
+        <div className="investment-flow-step"><span className="investment-step-number">2</span><div><strong>Wait for verification</strong><p>An administrator checks the BNB Smart Chain transaction. Your balance is not credited before approval.</p></div></div>
         <div className="investment-flow-step"><span className="investment-step-number">3</span><div><strong>Invest from your balance</strong><p>Once approved, the funds appear as available balance and can be invested here.</p></div></div>
       </div>
     </section>
@@ -542,16 +542,16 @@ function DepositPage() {
   }, []);
   useEffect(() => { void load(); }, [load]);
   async function copyAddress() {
-    if (!settings?.bitcoin_address) return;
+    if (!settings?.usdt_bep20_deposit_address) return;
     try {
-      await navigator.clipboard.writeText(settings.bitcoin_address);
+      await navigator.clipboard.writeText(settings.usdt_bep20_deposit_address);
       setCopied(true); window.setTimeout(() => setCopied(false), 1800);
     } catch { setError("Could not copy the address. Select and copy it manually."); }
   }
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(""); setSuccess("");
     if (!file) { setError("Select a screenshot of your payment."); return; }
-    if (!window.confirm(`Submit a ${money(amount)} Bitcoin deposit request? Your balance will not change until an administrator verifies the transaction.`)) return;
+    if (!window.confirm(`Submit a ${money(amount)} USDT BEP20 deposit request? Your balance will not change until an administrator verifies the transaction.`)) return;
     setBusy(true);
     try {
       const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -569,42 +569,25 @@ function DepositPage() {
     finally { setBusy(false); }
   }
   return <div className="page-stack">
-    <PageTitle eyebrow="FUND YOUR ACCOUNT" title="Bitcoin deposit" detail="Send Bitcoin to the platform wallet, then submit proof for administrator review." />
+    <PageTitle eyebrow="FUND YOUR ACCOUNT" title="USDT deposit" detail="Send USDT on BNB Smart Chain (BEP20), then submit proof for administrator review." />
     {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}{settingsError && <Notice kind="error">Deposit settings unavailable: {settingsError}</Notice>}
-    <section className="panel crypto-guide">
-      <div className="crypto-guide-heading">
-        <span className="crypto-guide-icon"><Bitcoin size={22} /></span>
-        <div><div className="eyebrow">BUY CRYPTO</div><h2>Need to buy Bitcoin first?</h2><p>Check SGX Africa for current Bitcoin purchase options and payment methods.</p></div>
-        <a className="button button-secondary crypto-provider-link" href="https://sgxafrica.com/" target="_blank" rel="noopener noreferrer">Visit SGX Africa <ExternalLink size={14} /></a>
-      </div>
-      <div className="crypto-guide-body">
-        <div className="crypto-methods"><strong>Check if these methods are currently supported:</strong><div><span>EcoCash</span><span>InnBucks</span><span>Visa</span><span>OneMoney</span></div></div>
-        <ol className="crypto-guide-steps">
-          <li><span>1</span><p>On <strong>sgxafrica.com</strong>, select Bitcoin (BTC) and a payment option only if it is listed for your account and region.</p></li>
-          <li><span>2</span><p>Before paying, review the exchange rate, fees, limits, eligibility, and the Bitcoin network/address. These may change; confirm them directly with the provider.</p></li>
-          <li><span>3</span><p>Complete the purchase on the provider’s official website. Send the BTC to the platform address below using the matching Bitcoin network.</p></li>
-          <li><span>4</span><p>After the transaction appears on-chain, submit the TXID and payment screenshot here. Your balance is credited only after administrator verification.</p></li>
-        </ol>
-      </div>
-      <Notice kind="warning">Orovest does not operate or guarantee SGX Africa or its payment methods. Never share your wallet recovery phrase, payment PIN, card PIN, or one-time code. Verify all amounts and addresses before confirming a transfer.</Notice>
-    </section>
     <div className="deposit-grid">
-      <section className="panel wallet-panel"><div className="panel-heading"><div><h2>Platform Bitcoin address</h2><p>Verify the network and address before sending.</p></div><span className="btc-icon"><Bitcoin size={22} /></span></div>
-        {settings?.bitcoin_address ? <><div className="address-box"><code>{settings.bitcoin_address}</code><button className="icon-button copy-button" title="Copy Bitcoin address" aria-label="Copy Bitcoin address" onClick={() => void copyAddress()}>{copied ? <Check size={17} /> : <Copy size={17} />}</button></div><div className="network-label"><span className="live-dot" /> Bitcoin network</div></> : <Notice kind="warning">The administrator has not configured a Bitcoin deposit address yet. Please check back later.</Notice>}
-        <div className="deposit-steps"><div className="deposit-step"><span>1</span><p>Send BTC to the platform address above.</p></div><div className="deposit-step"><span>2</span><p>Wait for the transaction to appear on-chain.</p></div><div className="deposit-step"><span>3</span><p>Submit your TXID and payment screenshot for review.</p></div></div>
+      <section className="panel wallet-panel"><div className="panel-heading"><div><h2>USDT deposit address</h2><p>Send only USDT using the exact network shown.</p></div><span className="btc-icon"><WalletCards size={22} /></span></div>
+        {settings?.usdt_bep20_deposit_address ? <><div className="address-box"><code>{settings.usdt_bep20_deposit_address}</code><button className="icon-button copy-button" title="Copy USDT BEP20 address" aria-label="Copy USDT BEP20 address" onClick={() => void copyAddress()}>{copied ? <Check size={17} /> : <Copy size={17} />}</button></div><div className="network-label"><span className="live-dot" /> BNB Smart Chain (BEP20)</div></> : <Notice kind="warning">The administrator has not configured a USDT BEP20 deposit address yet. Please check back later.</Notice>}
+        <div className="deposit-steps"><div className="deposit-step"><span>1</span><p>Send USDT using the BNB Smart Chain (BEP20) network only.</p></div><div className="deposit-step"><span>2</span><p>Wait for the transaction to appear on-chain.</p></div><div className="deposit-step"><span>3</span><p>Submit your transaction hash and payment screenshot for review.</p></div></div>
       </section>
       <section className="panel form-panel"><div className="panel-heading"><div><h2>Submit a deposit</h2><p>All requests remain pending until verified.</p></div><span className="panel-heading-icon"><FileImage size={18} /></span></div>
         <form className="form-stack" onSubmit={(event) => void submit(event)}>
           <label className="field"><span>Deposit amount (USD)</span><span className="money-input"><span>$</span><input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" required /></span></label>
-          <label className="field"><span>Bitcoin transaction hash (TXID)</span><input value={txid} onChange={(e) => setTxid(e.target.value)} minLength={8} maxLength={160} placeholder="Paste the transaction hash" required /></label>
+          <label className="field"><span>USDT BEP20 transaction hash (TXID)</span><input value={txid} onChange={(e) => setTxid(e.target.value)} minLength={8} maxLength={160} placeholder="Paste the transaction hash" required /></label>
           <label className="field"><span>Payment screenshot</span><span className="upload-field"><input id="proof-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] || null)} required /><span className="upload-button"><FileImage size={17} /> {file ? file.name : "Choose image"}</span></span><small>PNG, JPG, or WebP · Maximum 5 MB</small></label>
-          <Notice kind="warning">A submitted deposit does <strong>not</strong> increase your balance automatically. An administrator must verify the transaction on the Bitcoin network first.</Notice>
-          <Button type="submit" loading={busy} disabled={!settings?.bitcoin_address}><ArrowDownToLine size={16} /> Submit deposit for review</Button>
+          <Notice kind="warning">Only send USDT on BNB Smart Chain (BEP20). Other networks or assets may be lost. A submitted deposit does <strong>not</strong> increase your balance automatically; an administrator must verify the transaction first.</Notice>
+          <Button type="submit" loading={busy} disabled={!settings?.usdt_bep20_deposit_address}><ArrowDownToLine size={16} /> Submit deposit for review</Button>
         </form>
       </section>
     </div>
     <section className="panel"><div className="panel-heading"><div><h2>Deposit history</h2><p>Track submitted funding requests</p></div></div>
-      {loading ? <LoadingBox /> : deposits.length ? <div className="table-scroll"><table><thead><tr><th>Submitted</th><th>Amount</th><th>Transaction hash</th><th>Status</th><th>Administrator note</th></tr></thead><tbody>{deposits.map((item) => <tr key={item.id}><td>{shortDate(item.created_at)}</td><td>{money(item.amount)}</td><td><code className="hash-cell">{item.txid}</code></td><td><StatusPill status={item.status} /></td><td>{item.admin_note || "—"}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowDownToLine} title="No deposit requests" detail="Your submitted deposits will appear here." />}
+      {loading ? <LoadingBox /> : deposits.length ? <div className="table-scroll"><table><thead><tr><th>Submitted</th><th>Amount</th><th>USDT BEP20 TXID</th><th>Status</th><th>Administrator note</th></tr></thead><tbody>{deposits.map((item) => <tr key={item.id}><td>{shortDate(item.created_at)}</td><td>{money(item.amount)}</td><td><code className="hash-cell">{item.txid}</code></td><td><StatusPill status={item.status} /></td><td>{item.admin_note || "—"}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowDownToLine} title="No deposit requests" detail="Your submitted deposits will appear here." />}
     </section>
   </div>;
 }
@@ -990,7 +973,7 @@ function AdminDashboard() {
         <StatCard label="Investments" value={String(investments.length)} icon={BriefcaseBusiness} detail={money(investments.reduce((sum, item) => sum + Number(item.amount), 0)) + " total"} tone="blue" />
       </div>
       <div className="overview-grid">
-        <section className="panel"><div className="panel-heading"><div><h2>Deposit requests to review</h2><p>Verify each transfer on the Bitcoin network.</p></div><Link to="/admin/deposits" className="text-link">All deposits <ArrowUpRight size={14} /></Link></div>
+        <section className="panel"><div className="panel-heading"><div><h2>Deposit requests to review</h2><p>Verify each transfer on BNB Smart Chain.</p></div><Link to="/admin/deposits" className="text-link">All deposits <ArrowUpRight size={14} /></Link></div>
           {pendingDeposits.length ? <div className="activity-list">{pendingDeposits.slice(0, 5).map((item) => <div className="activity-row" key={item.id}><div className="activity-icon activity-deposit"><ArrowDownToLine size={17} /></div><div className="activity-info"><strong>{money(item.amount)} deposit</strong><span>{shortDate(item.created_at)} · TXID {item.txid.slice(0, 12)}…</span></div><StatusPill status={item.status} /></div>)}</div> : <EmptyState title="All caught up" detail="No deposit applications are waiting for review." />}
         </section>
         <section className="panel"><div className="panel-heading"><div><h2>Withdrawal requests</h2><p>Requests are funded and awaiting your decision.</p></div><Link to="/admin/withdrawals" className="text-link">All withdrawals <ArrowUpRight size={14} /></Link></div>
@@ -1167,7 +1150,7 @@ function AdminDeposits() {
   return <div className="page-stack"><PageTitle eyebrow="FUNDING REVIEW" title="Deposit applications" detail="Verify transfer details on-chain before approving any deposit." />
     {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}
     <section className="panel"><div className="panel-heading"><div><h2>All deposits</h2><p>Deposits are credited only after administrator approval.</p></div><span className="table-count">{deposits.filter((item) => item.status === "pending").length} pending</span></div>
-      {loading ? <LoadingBox /> : deposits.length ? <div className="table-scroll"><table><thead><tr><th>User and amount</th><th>Submitted</th><th>Bitcoin TXID</th><th>Proof</th><th>Status / note</th><th>Review</th></tr></thead><tbody>{deposits.map((item) => <tr key={item.id}><td><strong>{money(item.amount)}</strong><small className="cell-sub">{item.profiles?.full_name || item.profiles?.email || item.user_id}</small></td><td>{shortDate(item.created_at)}</td><td><code className="hash-cell">{item.txid}</code></td><td><Button variant="secondary" onClick={() => void openProof(item.screenshot_path)}><ExternalLink size={14} /> View proof</Button></td><td><StatusPill status={item.status} />{item.admin_note && <small className="cell-sub">{item.admin_note}</small>}</td><td>{item.status === "pending" ? <div className="row-actions"><Button loading={busyId === item.id} onClick={() => void review(item, "approved")}><Check size={14} /> Approve</Button><Button variant="danger" disabled={!!busyId} onClick={() => void review(item, "rejected")}><X size={14} /> Reject</Button></div> : <span className="muted">Reviewed</span>}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowDownToLine} title="No deposit applications" detail="User deposit submissions will appear here." />}
+      {loading ? <LoadingBox /> : deposits.length ? <div className="table-scroll"><table><thead><tr><th>User and amount</th><th>Submitted</th><th>USDT BEP20 TXID</th><th>Proof</th><th>Status / note</th><th>Review</th></tr></thead><tbody>{deposits.map((item) => <tr key={item.id}><td><strong>{money(item.amount)}</strong><small className="cell-sub">{item.profiles?.full_name || item.profiles?.email || item.user_id}</small></td><td>{shortDate(item.created_at)}</td><td><code className="hash-cell">{item.txid}</code></td><td><Button variant="secondary" onClick={() => void openProof(item.screenshot_path)}><ExternalLink size={14} /> View proof</Button></td><td><StatusPill status={item.status} />{item.admin_note && <small className="cell-sub">{item.admin_note}</small>}</td><td>{item.status === "pending" ? <div className="row-actions"><Button loading={busyId === item.id} onClick={() => void review(item, "approved")}><Check size={14} /> Approve</Button><Button variant="danger" disabled={!!busyId} onClick={() => void review(item, "rejected")}><X size={14} /> Reject</Button></div> : <span className="muted">Reviewed</span>}</td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowDownToLine} title="No deposit applications" detail="User deposit submissions will appear here." />}
     </section>
   </div>;
 }
@@ -1298,7 +1281,7 @@ function AdminSettings() {
       const { error: rpcError } = await supabase.rpc("update_platform_settings", {
         p_platform_name: form.platform_name,
         p_logo_url: form.logo_url,
-        p_bitcoin_address: form.bitcoin_address,
+        p_usdt_bep20_deposit_address: form.usdt_bep20_deposit_address,
         p_daily_return_rate: Number(form.daily_return_rate),
         p_minimum_investment: Number(form.minimum_investment),
         p_maximum_investment: Number(form.maximum_investment),
@@ -1318,8 +1301,8 @@ function AdminSettings() {
       <div className="settings-section"><div className="settings-section-head"><div className="settings-icon"><Settings size={18} /></div><div><h2>Brand identity</h2><p>Platform name and logo shown in the account interface.</p></div></div>
         <div className="settings-fields"><label className="field"><span>Platform name</span><input value={form.platform_name} onChange={(e) => update("platform_name", e.target.value)} maxLength={80} required /></label><label className="field"><span>Logo image URL or path</span><input type="text" value={form.logo_url} onChange={(e) => update("logo_url", e.target.value)} placeholder="/orovest-logo.png or https://example.com/logo.png" /></label></div>
       </div>
-      <div className="settings-section"><div className="settings-section-head"><div className="settings-icon settings-icon-btc"><Bitcoin size={18} /></div><div><h2>Bitcoin deposits</h2><p>Address shown to members on the deposit page.</p></div></div>
-        <label className="field"><span>Bitcoin deposit address</span><input value={form.bitcoin_address} onChange={(e) => update("bitcoin_address", e.target.value)} maxLength={120} placeholder="Configure the receiving address" /></label>
+      <div className="settings-section"><div className="settings-section-head"><div className="settings-icon settings-icon-btc"><WalletCards size={18} /></div><div><h2>USDT deposits</h2><p>Address shown to members on the deposit page. Use a wallet that supports USDT on BNB Smart Chain (BEP20).</p></div></div>
+        <label className="field"><span>USDT BEP20 deposit address</span><input value={form.usdt_bep20_deposit_address} onChange={(e) => update("usdt_bep20_deposit_address", e.target.value)} maxLength={42} pattern="0x[a-fA-F0-9]{40}" placeholder="0x…" aria-describedby="usdt-deposit-address-help" /><small id="usdt-deposit-address-help">Enter a 42-character BNB Smart Chain wallet address, or leave blank to disable deposits.</small></label>
       </div>
       <div className="settings-section"><div className="settings-section-head"><div className="settings-icon settings-icon-green"><TrendingUp size={18} /></div><div><h2>Investment terms</h2><p>Rate is indicative only; actual returns are not guaranteed.</p></div></div>
         <div className="settings-fields settings-fields-three"><label className="field"><span>Daily rate (%)</span><span className="money-input"><input type="number" min="0" max="10" step="0.01" value={(Number(form.daily_return_rate) * 100).toFixed(2)} onChange={(e) => update("daily_return_rate", Number(e.target.value) / 100)} required /><span>%</span></span></label><label className="field"><span>Minimum investment (USD)</span><span className="money-input"><span>$</span><input type="number" min="0.01" step="0.01" value={form.minimum_investment} onChange={(e) => update("minimum_investment", Number(e.target.value))} required /></span></label><label className="field"><span>Maximum investment (USD)</span><span className="money-input"><span>$</span><input type="number" min="0.01" step="0.01" value={form.maximum_investment} onChange={(e) => update("maximum_investment", Number(e.target.value))} required /></span></label></div>

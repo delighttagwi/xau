@@ -13,7 +13,7 @@ export type Profile = {
 export type PlatformSettings = {
   platform_name: string;
   logo_url: string;
-  bitcoin_address: string;
+  usdt_bep20_deposit_address: string;
   daily_return_rate: number;
   minimum_investment: number;
   maximum_investment: number;
