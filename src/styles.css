@@ -583,3 +583,14 @@ td small { display: block; color: #8b97a5; font-size: 10px; }
   .crypto-guide-heading .crypto-provider-link { margin-left: 0; }
   .auth-form-side { padding-right: 14px; padding-left: 14px; }
 }
+
+@media (max-width: 620px) {
+  .page-content :is(p, label, button, a, th, td, small, .notice, .status-pill, .field, .text-link, .stat-card-top, .stat-detail, .activity-info strong, .activity-info span, .snapshot-row, .risk-card strong, .risk-card p, .investment-flow-heading strong, .investment-flow-heading span, .investment-flow-step strong, .investment-flow-step p, .investment-flow-step a, .return-preview span, .balance-card p, .balance-note, .network-label, .deposit-step p, .empty-state strong, .empty-state p, .loading-box, .cell-sub, .table-count, .user-cell strong, .chat-message-body, .chat-bubble-meta strong, .chat-bubble-meta time, .muted) {
+    font-size: max(13px, 1em);
+  }
+  .page-content :is(input, textarea) { font-size: max(16px, 1em); }
+  .page-content .eyebrow { font-size: 11px; }
+  .page-content :is(.panel-heading h2, .settings-section-head h2, .user-dashboard-content .panel-heading h3) { font-size: 15px; }
+  .page-footer, .auth-form .field, .auth-form .form-intro, .auth-switch, .tiny-note, .auth-legal { font-size: 12px; }
+  .breadcrumb, .topbar .install-app-button, .forgot-password-row button { font-size: 12px; }
+}
