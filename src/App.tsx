@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import {
   Activity, ArrowDownToLine, ArrowLeftRight, ArrowUpRight, BadgeCheck, BriefcaseBusiness,
   Check, CircleDollarSign, Clock3, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff,
@@ -573,7 +574,7 @@ function DepositPage() {
     {error && <Notice kind="error">{error}</Notice>}{success && <Notice kind="success">{success}</Notice>}{settingsError && <Notice kind="error">Deposit settings unavailable: {settingsError}</Notice>}
     <div className="deposit-grid">
       <section className="panel wallet-panel"><div className="panel-heading"><div><h2>USDT deposit address</h2><p>Send only USDT using the exact network shown.</p></div><span className="btc-icon"><WalletCards size={22} /></span></div>
-        {settings?.usdt_bep20_deposit_address ? <><div className="address-box"><code>{settings.usdt_bep20_deposit_address}</code><button className="icon-button copy-button" title="Copy USDT BEP20 address" aria-label="Copy USDT BEP20 address" onClick={() => void copyAddress()}>{copied ? <Check size={17} /> : <Copy size={17} />}</button></div><div className="network-label"><span className="live-dot" /> BNB Smart Chain (BEP20)</div></> : <Notice kind="warning">The administrator has not configured a USDT BEP20 deposit address yet. Please check back later.</Notice>}
+        {settings?.usdt_bep20_deposit_address ? <><div className="deposit-qr"><QRCodeSVG value={settings.usdt_bep20_deposit_address} size={192} level="M" title="USDT BEP20 deposit address QR code" /></div><div className="address-box"><code>{settings.usdt_bep20_deposit_address}</code><button className="icon-button copy-button" title="Copy USDT BEP20 address" aria-label="Copy USDT BEP20 address" onClick={() => void copyAddress()}>{copied ? <Check size={17} /> : <Copy size={17} />}</button></div><div className="network-label"><span className="live-dot" /> BNB Smart Chain (BEP20)</div></> : <Notice kind="warning">The administrator has not configured a USDT BEP20 deposit address yet. Please check back later.</Notice>}
         <div className="deposit-steps"><div className="deposit-step"><span>1</span><p>Send USDT using the BNB Smart Chain (BEP20) network only.</p></div><div className="deposit-step"><span>2</span><p>Wait for the transaction to appear on-chain.</p></div><div className="deposit-step"><span>3</span><p>Submit your transaction hash and payment screenshot for review.</p></div></div>
       </section>
       <section className="panel form-panel"><div className="panel-heading"><div><h2>Submit a deposit</h2><p>All requests remain pending until verified.</p></div><span className="panel-heading-icon"><FileImage size={18} /></span></div>

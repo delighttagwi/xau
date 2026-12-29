@@ -220,6 +220,8 @@ h1, h2, h3, p { margin-top: 0; }
 .crypto-guide > .notice { font-size: 9px; }
 .address-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 55px; padding: 8px 10px 8px 13px; border: 1px solid #e7ebee; border-radius: 7px; background: #f8fafb; }
 .address-box code { overflow-wrap: anywhere; color: #34465c; font-size: 10px; line-height: 1.55; }
+.deposit-qr { display: grid; width: fit-content; margin: 4px auto 16px; padding: 10px; border: 1px solid #e7ebee; border-radius: 8px; background: #fff; }
+.deposit-qr svg { display: block; max-width: min(192px, 55vw); height: auto; }
 .copy-button { color: #337e60; }
 .network-label { display: flex; align-items: center; gap: 6px; margin-top: 9px; color: #718177; font-size: 9px; }
 .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #27ae73; box-shadow: 0 0 0 3px rgba(39,174,115,.12); }
